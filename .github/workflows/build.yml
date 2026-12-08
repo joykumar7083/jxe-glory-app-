@@ -16,6 +16,8 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.yuta --project-name yuta_br_glory .
+      - name: Remove generated sample test
+        run: rm -rf test
       - name: Keep requested HTTP and YUTA branding
         run: python tool/prepare_android.py
       - run: flutter pub get
