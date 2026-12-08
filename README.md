@@ -1,20 +1,21 @@
 # YUTA BR GLORY
 
-Premium Flutter Android personal dashboard.
+Premium blue/white Flutter Android client for the existing AIOHTTP backend.
 
-## Source
-The complete Flutter source is stored in `yuta_br_glory_flutter_source.zip`. Extract it to get the Flutter project, Android manifest, and GitHub Actions workflow.
+## Source archive
+
+Upload the generated `source.zip` from this project to the repository root. The GitHub Actions workflow expects that exact filename and unpacks it before building the Android app.
 
 ## API
+
 Base URL: `http://165.99.219.71:25567`
 
-This build intentionally uses HTTP as requested. Credentials and session cookies are not encrypted in transit; use only on a trusted network and do not reuse important passwords.
+The app uses the backend's cookie-based login/register flow, dashboard statistics, guild squad launch, account actions, squad overview, history, notices, coupon redemption, and password change.
 
 ## Build
-Extract the ZIP, open the `yuta_br_glory` folder, then run:
 
-```bash
-flutter pub get
-flutter analyze
-flutter build apk --release
-```
+After `source.zip` is present in the repository, open **Actions → Build YUTA BR GLORY APK → Run workflow**. The release APK is uploaded as the `yuta-br-glory-release-apk` artifact.
+
+## HTTP warning
+
+HTTP is retained as requested. Credentials and session cookies are not encrypted in transit. Use only on a trusted network; HTTPS is recommended before public production use.
