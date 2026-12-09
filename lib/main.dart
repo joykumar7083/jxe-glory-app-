@@ -121,7 +121,7 @@ const bold=TextStyle(color:ink,fontWeight:FontWeight.w800,fontSize:12),muted=Tex
 InputDecoration dec(String h,IconData i)=>InputDecoration(hintText:h,prefixIcon:Icon(i,color:blue,size:18),filled:true,fillColor:const Color(0xFF171815),hintStyle:const TextStyle(color:mutedColor),border:OutlineInputBorder(borderRadius:BorderRadius.circular(13),borderSide:BorderSide.none));
 Widget field(String h,TextEditingController t,IconData i)=>TextField(controller:t,decoration:dec(h,i));
 List<dynamic> list(dynamic x)=>x is List?x:[];num number(dynamic x)=>x is num?x:num.tryParse('$x')??0;String fmt(dynamic x)=>NumberFormat.compact().format(number(x));
-String val(Map m,String k,String d)=>m[k]==null?'':m[k].toString().isEmpty?d:m[k].toString();
+String val(Map m,String k,String d)=>m[k]==null||m[k].toString().isEmpty?d:m[k].toString();
 num valn(Map m,String k,num d)=>m[k] is num?m[k] as num:num.tryParse('${m[k]}')??d;
 void msg(BuildContext c,String s)=>ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text(s),behavior:SnackBarBehavior.floating));
 
