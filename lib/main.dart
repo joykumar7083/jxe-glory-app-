@@ -60,3 +60,5 @@ InputDecoration dec(String h,IconData i)=>InputDecoration(hintText:h,prefixIcon:
 Widget field(String h,TextEditingController t,IconData i)=>TextField(controller:t,decoration:dec(h,i));
 List<dynamic> list(dynamic x)=>x is List?x:[];num number(dynamic x)=>x is num?x:num.tryParse('$x')??0;String fmt(dynamic x)=>NumberFormat.compact().format(number(x));
 void msg(BuildContext c,String s)=>ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text(s),behavior:SnackBarBehavior.floating));
+
+Color statusColor(String s){final v=s.toUpperCase();if(v.contains('MATCH')||v.contains('ONLINE'))return Colors.greenAccent;if(v.contains('PAUSE'))return Colors.orangeAccent;if(v.contains('ERROR')||v.contains('OFFLINE'))return Colors.redAccent;return mutedColor;}
