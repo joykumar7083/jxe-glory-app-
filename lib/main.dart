@@ -12,6 +12,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ============================================================
 // THEME
@@ -25,6 +26,7 @@ class T {
   static const green = Color(0xFF34C759);
   static const orange = Color(0xFFFF9F0A);
   static const red = Color(0xFFFF3B30);
+  static const telegram = Color(0xFF229ED9);
   static const bgTop = Color(0xFFE9F1FF);
   static const bgBottom = Color(0xFFF7F8FC);
   static const navPad = 112.0;
@@ -782,6 +784,195 @@ Future<void> deleteTeam(BuildContext c, Map t, Future<void> Function() after) as
 }
 
 // ============================================================
+// DEVELOPER CARD (animated, with Telegram contact)
+// ============================================================
+const kDevName = 'YUTA 複';
+const kDevAge = 19;
+const kDevTelegram = 'https://t.me/yuta_005';
+
+class DeveloperCard extends StatefulWidget {
+  const DeveloperCard({super.key});
+  @override
+  State<DeveloperCard> createState() => _DeveloperCardState();
+}
+
+class _DeveloperCardState extends State<DeveloperCard> with TickerProviderStateMixin {
+  late final AnimationController _in =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..forward();
+  late final AnimationController _pulse =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 2400))..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _in.dispose();
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  Future<void> _openTelegram() async {
+    try {
+      final ok = await launchUrl(Uri.parse(kDevTelegram), mode: LaunchMode.externalApplication);
+      if (!ok && mounted) msg(context, 'Could not open Telegram', t: ToastType.error);
+    } catch (_) {
+      if (mounted) msg(context, 'Could not open Telegram', t: ToastType.error);
+    }
+  }
+
+  Widget _info(String a, Widget b) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 3),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(.55),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a, style: tLabel().copyWith(fontSize: 9)),
+            const SizedBox(height: 3),
+            b,
+          ]),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final fade = CurvedAnimation(parent: _in, curve: Curves.easeOutCubic);
+    return FadeTransition(
+      opacity: fade,
+      child: SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, .15), end: Offset.zero).animate(fade),
+        child: Glass(
+          radius: 26,
+          padding: const EdgeInsets.all(18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              AnimatedBuilder(
+                animation: _pulse,
+                builder: (_, __) {
+                  final g = _pulse.value;
+                  return Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(22),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF64B5FF), T.blue, T.indigo],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: T.blue.withOpacity(.2 + .2 * g),
+                          blurRadius: 18 + 10 * g,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
+                    ),
+                    child: const Text(
+                      '複',
+                      style: TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(kDevName, style: tBold(19)),
+                  const SizedBox(height: 3),
+                  Text('Developer of YUTA BR GLORY', style: tSub(12)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Row(children: [
+              _info('AGE', CountUp(kDevAge, style: tBold(14))),
+              _info('ROLE', Text('Developer', style: tBold(14))),
+              _info(
+                'STATUS',
+                Row(children: [
+                  const _PulseDot(),
+                  const SizedBox(width: 6),
+                  Text('Active', style: tBold(14, c: T.green)),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            Press(
+              onTap: _openTelegram,
+              child: Container(
+                height: 52,
+                width: double.infinity,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: T.telegram,
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: T.telegram.withOpacity(.3), blurRadius: 14, offset: const Offset(0, 6))],
+                ),
+                child: const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                    SizedBox(width: 8),
+                    Text('Contact on Telegram',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            Center(child: Text('@yuta_005', style: tSub(11))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class _PulseDot extends StatefulWidget {
+  const _PulseDot();
+  @override
+  State<_PulseDot> createState() => _PulseDotState();
+}
+
+class _PulseDotState extends State<_PulseDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+        width: 10,
+        height: 10,
+        child: AnimatedBuilder(
+          animation: _c,
+          builder: (_, __) => Stack(alignment: Alignment.center, children: [
+            Container(
+              width: 10 + 8 * _c.value,
+              height: 10 + 8 * _c.value,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: T.green.withOpacity(.35 * (1 - _c.value)),
+              ),
+            ),
+            Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: T.green),
+            ),
+          ]),
+        ),
+      );
+}
+
+// ============================================================
 // APP + GATE + SPLASH
 // ============================================================
 class App extends StatelessWidget {
@@ -922,6 +1113,11 @@ class _SplashState extends State<Splash> with TickerProviderStateMixin {
                   ),
                 ),
               ),
+            ),
+            const SizedBox(height: 40),
+            FadeTransition(
+              opacity: subAnim,
+              child: Text('by $kDevName', style: tSub(11)),
             ),
           ]),
         ),
@@ -2291,6 +2487,9 @@ class _Profile extends State<Profile> {
               ]),
             ]),
           ),
+          const SizedBox(height: 22),
+          heading('Developer', 'Who built this app'),
+          const DeveloperCard(),
           const SizedBox(height: 22),
           heading('Redeem coupon', 'Add credits to your account'),
           Glass(
