@@ -62,12 +62,12 @@ class GuildDetail extends StatelessWidget{
  ]));}
  Widget _gv(String a,String b)=>Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(a,style:label.copyWith(fontSize:8)),Text(b,style:bold.copyWith(fontSize:10),maxLines:1,overflow:TextOverflow.ellipsis)]));
  Widget _node(String a,String b,String d,String e)=>Container(padding:const EdgeInsets.all(8),decoration:BoxDecoration(color:panel,borderRadius:BorderRadius.circular(8)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(a,style:label),Text(b,style:bold,maxLines:1,overflow:TextOverflow.ellipsis),Text(d,style:muted),Text(e,style:const TextStyle(color:blue,fontSize:9))]));
- Widget _gb(String a,int v,int max,Color color){final p=max<=0?0:(v/max).clamp(0,1).toDouble();return Padding(padding:const EdgeInsets.symmetric(vertical:3),child:Row(children:[SizedBox(width:82,child:Text(a,style:muted)),Expanded(child:LinearProgressIndicator(value:p,color:color,backgroundColor:Colors.black54,minHeight:6)),const SizedBox(width:6),Text(fmt(v),style:bold.copyWith(fontSize:9))]));}
+ Widget _gb(String a,num v,num max,Color color){final p=max<=0?0:(v/max).clamp(0,1).toDouble();return Padding(padding:const EdgeInsets.symmetric(vertical:3),child:Row(children:[SizedBox(width:82,child:Text(a,style:muted)),Expanded(child:LinearProgressIndicator(value:p,color:color,backgroundColor:Colors.black54,minHeight:6)),const SizedBox(width:6),Text(fmt(v),style:bold.copyWith(fontSize:9))]));}
  Widget _gbt(String a,IconData i,VoidCallback f,[Color color=ink])=>OutlinedButton.icon(onPressed:f,icon:Icon(i,size:12),label:Text(a,style:const TextStyle(fontSize:9)),style:OutlinedButton.styleFrom(foregroundColor:color,padding:const EdgeInsets.symmetric(horizontal:7,vertical:4),visualDensity:VisualDensity.compact));
 }
 class GuildChart extends CustomPainter{
- final List<int>v;GuildChart(this.v);
- @override void paint(Canvas c,Size s){if(v.length<2)return;final lo=v.reduce((a,b)=>a<b?a:b),hi=v.reduce((a,b)=>a>b?a:b),span=hi==lo?1:hi-lo;final p=Path();for(var i=0;i<v.length;i++){final x=i/(v.length-1)*s.width,y=s.height-((v[i]-lo)/span)*(s.height-8)-4;if(i==0)p.moveTo(x,y);else p.lineTo(x,y);}c.drawPath(p,Paint()..color=Colors.tealAccent..strokeWidth=2..style=PaintingStyle.stroke);}
+ final List<num>v;GuildChart(this.v);
+ @override void paint(Canvas c,Size s){if(v.length<2)return;final lo=v.reduce((a,b)=>a<b?a:b),hi=v.reduce((a,b)=>a>b?a:b),span=hi==lo?1:hi-lo;final p=Path();for(var i=0;i<v.length;i++){final x=i/(v.length-1)*s.width,y=s.height-((v[i]-lo)/span)*(s.height-8)-4;if(i==0)p.moveTo(x.toDouble(),y.toDouble());else p.lineTo(x.toDouble(),y.toDouble());}c.drawPath(p,Paint()..color=Colors.tealAccent..strokeWidth=2..style=PaintingStyle.stroke);}
  @override bool shouldRepaint(covariant GuildChart old)=>old.v!=v;
 }
 Widget hero(String t,dynamic v)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(t,style:const TextStyle(color:Colors.white70,fontSize:9)),Text(fmt(v),style:const TextStyle(color:Colors.white,fontSize:24,fontWeight:FontWeight.w900))]);
