@@ -13,6 +13,7 @@ import 'package:intl/intl.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'dashboard_premium.dart';
 
 // ============================================================
 // THEME
@@ -1596,57 +1597,18 @@ class _Dash extends State<Dashboard> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 6, 16, T.navPad),
         children: [
-          Glass(
-            radius: 28,
-            padding: const EdgeInsets.all(20),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Text('MY GUILDS · ${teams.length}', style: tLabel()),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(color: T.green.withOpacity(.14), borderRadius: BorderRadius.circular(20)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Container(
-                      width: 6,
-                      height: 6,
-                      decoration: const BoxDecoration(color: T.green, shape: BoxShape.circle),
-                    ),
-                    const SizedBox(width: 5),
-                    const Text('LIVE',
-                        style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w800, color: T.green)),
-                  ]),
-                ),
-              ]),
-              const SizedBox(height: 14),
-              Row(children: [
-                Expanded(child: _hero('TOTAL WEEKLY GLORY', weekly, T.ink)),
-                Expanded(child: _hero('WEEK GAIN', gain, T.green, prefix: '+')),
-              ]),
-              const SizedBox(height: 18),
-              GloryBar(
-                label: 'WEEK GAIN VS TOTAL',
-                value: gain,
-                max: weekly <= 0 ? 1 : weekly,
-                color: T.green,
-              ),
-            ]),
+          PremiumGloryHero(
+            totalWeekly: weekly,
+            weekGain: gain,
+            guildCount: teams.length,
           ),
           const SizedBox(height: 16),
-          GridView.count(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 2,
-            childAspectRatio: 1.6,
-            mainAxisSpacing: 12,
-            crossAxisSpacing: 12,
-            children: [
-              _metric('Accounts', number(s['total_accounts']), Icons.devices_rounded, T.blue),
-              _metric('Online', number(s['total_online']), Icons.wifi_rounded, T.green),
-              _metric('Matches', number(s['total_matches']), Icons.sports_esports_rounded, T.indigo),
-              _metric('Active', number(s['total_active_matches']), Icons.bolt_rounded, T.orange),
-            ],
-          ),
+          PremiumMetricGrid(items: [
+            PremiumMetric('Accounts', number(s['total_accounts']), Icons.devices_rounded, const Color(0xFF007AFF)),
+            PremiumMetric('Online', number(s['total_online']), Icons.wifi_rounded, const Color(0xFF34C759)),
+            PremiumMetric('Matches', number(s['total_matches']), Icons.sports_esports_rounded, const Color(0xFF5E5CE6)),
+            PremiumMetric('Active', number(s['total_active_matches']), Icons.bolt_rounded, const Color(0xFFFF9F0A)),
+          ]),
           const SizedBox(height: 22),
           heading('Guild glory', 'Live guild & squad view'),
           _creation(),
