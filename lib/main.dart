@@ -43,7 +43,7 @@ TextStyle tLabel() => const TextStyle(
 // API
 // ============================================================
 class API {
-  static const base = 'http://165.99.219.71:25567';
+  static const base = 'https://yuta-gloryy.up.railway.app/';
   static late Dio d;
 
   static Future<void> init() async {
