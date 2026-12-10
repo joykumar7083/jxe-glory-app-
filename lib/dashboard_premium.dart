@@ -1,87 +1,88 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-// ============================================================
-// DASHBOARD PREMIUM — hero glory card + metric grid
-// Self-contained: does not import main.dart (no circular import).
-// ============================================================
-
-const _pBlue = Color(0xFF007AFF);
-const _pIndigo = Color(0xFF5E5CE6);
-const _pSky = Color(0xFF64B5FF);
-const _pGold = Color(0xFFFFD60A);
-const _pInk = Color(0xFF0B1220);
-const _pSub = Color(0xFF6B7280);
+String _premiumNumber(num value) => NumberFormat.compact().format(value);
 
 class PremiumGloryHero extends StatelessWidget {
   final num totalWeekly;
   final num weekGain;
   final int guildCount;
+
   const PremiumGloryHero({
     super.key,
     required this.totalWeekly,
     required this.weekGain,
-    this.guildCount = 0,
+    required this.guildCount,
   });
 
   @override
   Widget build(BuildContext context) {
     final ratio = totalWeekly <= 0 ? 0.0 : (weekGain / totalWeekly).clamp(0.0, 1.0).toDouble();
     return Container(
-      padding: const EdgeInsets.all(22),
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(32),
+        borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [_pSky, _pBlue, _pIndigo],
+          colors: [Color(0xFF087BFF), Color(0xFF3157D5), Color(0xFF5946C8)],
         ),
-        border: Border.all(color: Colors.white.withOpacity(.3)),
-        boxShadow: [
-          BoxShadow(color: _pBlue.withOpacity(.35), blurRadius: 30, offset: const Offset(0, 14)),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x26007AFF), blurRadius: 24, offset: Offset(0, 12))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          const Text(
-            'TOTAL WEEKLY GLORY',
-            style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1.4),
+          const Expanded(
+            child: Text('GLORY OVERVIEW', style: TextStyle(color: Colors.white70, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.2)),
           ),
-          const Spacer(),
-          const _LivePill(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+            decoration: BoxDecoration(color: Colors.white.withOpacity(.17), borderRadius: BorderRadius.circular(20)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF6EF3A5), shape: BoxShape.circle)),
+              const SizedBox(width: 6),
+              const Text('LIVE', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w800)),
+            ]),
+          ),
         ]),
-        const SizedBox(height: 8),
-        _CountText(
-          value: totalWeekly,
-          style: const TextStyle(color: Colors.white, fontSize: 40, fontWeight: FontWeight.w900, letterSpacing: -1),
-        ),
-        const SizedBox(height: 14),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          _glassChip(Icons.trending_up_rounded, '+${NumberFormat.decimalPattern().format(weekGain)} this week'),
-          _glassChip(Icons.shield_rounded, '$guildCount guilds'),
+        const SizedBox(height: 18),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(child: _valueBlock('TOTAL WEEKLY GLORY', totalWeekly, Colors.white, 27)),
+          const SizedBox(width: 12),
+          Expanded(child: _valueBlock('WEEK GAIN', weekGain, const Color(0xFF8DFFBC), 24, prefix: '+')),
         ]),
         const SizedBox(height: 18),
         ClipRRect(
-          borderRadius: BorderRadius.circular(8),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: ratio),
-            duration: const Duration(milliseconds: 1000),
-            curve: Curves.easeOutCubic,
-            builder: (_, v, __) => LinearProgressIndicator(
-              value: v,
-              minHeight: 10,
-              color: _pGold,
-              backgroundColor: Colors.white.withOpacity(.22),
-            ),
+          borderRadius: BorderRadius.circular(20),
+          child: LinearProgressIndicator(
+            minHeight: 7,
+            value: ratio,
+            backgroundColor: Colors.white.withOpacity(.2),
+            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8DFFBC)),
           ),
         ),
-        const SizedBox(height: 6),
-        const Text(
-          'Week gain vs total',
-          style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600),
-        ),
+        const SizedBox(height: 11),
+        Row(children: [
+          const Icon(Icons.shield_rounded, color: Colors.white70, size: 14),
+          const SizedBox(width: 6),
+          Text('$guildCount connected guilds', style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w600)),
+          const Spacer(),
+          Text('${(ratio * 100).toStringAsFixed(1)}% gain', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+        ]),
       ]),
     );
+  }
+
+  Widget _valueBlock(String label, num value, Color color, double size, {String prefix = ''}) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 9, fontWeight: FontWeight.w800, letterSpacing: .7)),
+      const SizedBox(height: 5),
+      FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: Alignment.centerLeft,
+        child: Text('$prefix${_premiumNumber(value)}', style: TextStyle(color: color, fontSize: size, fontWeight: FontWeight.w900, letterSpacing: -1)),
+      ),
+    ]);
   }
 }
 
@@ -90,6 +91,7 @@ class PremiumMetric {
   final num value;
   final IconData icon;
   final Color color;
+
   const PremiumMetric(this.label, this.value, this.icon, this.color);
 }
 
@@ -98,115 +100,46 @@ class PremiumMetricGrid extends StatelessWidget {
   const PremiumMetricGrid({super.key, required this.items});
 
   @override
-  Widget build(BuildContext context) => GridView.count(
+  Widget build(BuildContext context) {
+    return LayoutBuilder(builder: (context, constraints) {
+      final wide = constraints.maxWidth >= 520;
+      return GridView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        crossAxisCount: 2,
-        childAspectRatio: 1.45,
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        children: items.map(_tile).toList(),
-      );
-
-  Widget _tile(PremiumMetric m) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(.72),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white),
-          boxShadow: [
-            BoxShadow(color: Colors.black.withOpacity(.05), blurRadius: 18, offset: const Offset(0, 8)),
-          ],
+        itemCount: items.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: wide ? 4 : 2,
+          crossAxisSpacing: 11,
+          mainAxisSpacing: 11,
+          childAspectRatio: wide ? 1.45 : 1.62,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(color: m.color.withOpacity(.14), borderRadius: BorderRadius.circular(10)),
-              child: Icon(m.icon, color: m.color, size: 18),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(.88),
+              borderRadius: BorderRadius.circular(21),
+              border: Border.all(color: Colors.white, width: 1.2),
+              boxShadow: const [BoxShadow(color: Color(0x0D102A56), blurRadius: 18, offset: Offset(0, 7))],
             ),
-            _CountText(
-              value: m.value,
-              style: const TextStyle(color: _pInk, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -.4),
-            ),
-            Text(
-              m.label,
-              style: const TextStyle(color: _pSub, fontSize: 12, fontWeight: FontWeight.w600),
-            ),
-          ],
-        ),
-      );
-}
-
-// ---------- private helpers ----------
-
-class _CountText extends StatelessWidget {
-  final num value;
-  final TextStyle style;
-  const _CountText({required this.value, required this.style});
-
-  @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0, end: value.toDouble()),
-        duration: const Duration(milliseconds: 900),
-        curve: Curves.easeOutCubic,
-        builder: (_, v, __) => FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(NumberFormat.decimalPattern().format(v.round()), style: style),
-        ),
-      );
-}
-
-class _LivePill extends StatefulWidget {
-  const _LivePill();
-  @override
-  State<_LivePill> createState() => _LivePillState();
-}
-
-class _LivePillState extends State<_LivePill> with SingleTickerProviderStateMixin {
-  late final AnimationController _c =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1200))..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-        decoration: BoxDecoration(color: Colors.white.withOpacity(.2), borderRadius: BorderRadius.circular(20)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedBuilder(
-            animation: _c,
-            builder: (_, __) => Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color.lerp(Colors.white54, Colors.white, _c.value),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: item.color.withOpacity(.12), borderRadius: BorderRadius.circular(11)),
+                child: Icon(item.icon, color: item.color, size: 19),
               ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          const Text(
-            'LIVE',
-            style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1),
-          ),
-        ]),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(_premiumNumber(item.value), style: const TextStyle(color: Color(0xFF101828), fontSize: 23, fontWeight: FontWeight.w900, letterSpacing: -.7)),
+              ),
+              Text(item.label, style: const TextStyle(color: Color(0xFF667085), fontSize: 11, fontWeight: FontWeight.w700)),
+            ]),
+          );
+        },
       );
+    });
+  }
 }
-
-Widget _glassChip(IconData icon, String text) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-      decoration: BoxDecoration(color: Colors.white.withOpacity(.2), borderRadius: BorderRadius.circular(14)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, color: Colors.white, size: 14),
-        const SizedBox(width: 6),
-        Text(text, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
-      ]),
-    );
